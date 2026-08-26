@@ -4,308 +4,448 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>陈柯霖 — 把 AI Agent 搬进分子诊断</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --deep: #0a1418; --paper: #fdf1e1; --sky: #7fb4d4;
-    --card: rgba(255,255,255,.04);
+  html, body { background: #000000 !important; color: #ffffff; }
+  @font-face {
+    font-family: "Instrument Serif";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: local("Instrument Serif");
   }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&family=Instrument+Serif:ital@1&display=swap');
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --text: #ffffff;
+    --muted: #9a9a9a;
+    --stat: #d8d8d8;
+    --border: rgba(255, 255, 255, 0.16);
+    --border-soft: rgba(255, 255, 255, 0.12);
+    --logo: 15.5px;
+    --logo-mark: 22px;
+    --nav: 14px;
+    --nav-h: 40px;
+    --btn: 13.5px;
+    --btn-h: 40px;
+    --hero-btn-h: 42px;
+    --h1: 48px;
+    --lede: 15.5px;
+    --badge: 12.5px;
+    --stat-size: 13.5px;
+    --header-y: 22px;
+    --header-x: 40px;
+    --stats-x: 72px;
+    --stats-y: 36px;
+    --hero-gap: 85px;
+    --copy-max: 860px;
+    --lede-max: 470px;
+    --header-h: calc(var(--header-y) + var(--nav-h) + 10px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000000; color: #ffffff; font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-x: hidden; position: relative; height: 100%; }
   html { scroll-behavior: smooth; }
-  body { background: var(--deep); color: var(--paper); font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
-  .serif { font-family: 'Playfair Display', 'STSong', serif; }
-  a { color: inherit; }
+  body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
 
-  /* ---------- HERO（sticky 电影级开场） ---------- */
-  .cinema { position: relative; height: 260vh; }
-  .stage { position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden; background: linear-gradient(180deg, #7fb4d4 0%, #35647a 55%, var(--deep) 100%); }
-  .hero-title { position: absolute; left: 50%; top: 12vh; transform: translateX(-50%); font-family: 'Playfair Display', serif; font-weight: 500; font-size: clamp(56px, 12vw, 170px); line-height: .8; text-align: center; color: #fdf1e1; z-index: 3; letter-spacing: -.01em; will-change: transform, opacity; }
-  .hero-contact { position: absolute; left: 50%; top: 40vh; transform: translateX(-50%); font-size: clamp(15px, 1.8vw, 20px); opacity: .9; letter-spacing: .02em; z-index: 3; white-space: nowrap; will-change: transform, opacity; }
-  .hero-contact .sep { margin: 0 14px; opacity: .45; }
-  .hero-sub { position: absolute; left: 50%; bottom: 15vh; transform: translateX(-50%); width: min(640px, calc(100vw - 40px)); text-align: center; z-index: 9; will-change: transform, opacity; }
-  .hero-sub p { font-size: 19px; font-weight: 500; line-height: 1.6; text-shadow: 0 2px 18px rgba(0,0,0,.4); }
-  .hero-sub .tagline { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .hero-sub .tag { padding: 8px 16px; border-radius: 999px; background: #fdf1e1; color: #111411; font-size: 13px; font-weight: 700; }
-  .hint { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 20; font-size: 12px; letter-spacing: .25em; opacity: .75; }
+  /* 视频背景（固定铺底：无论滚到哪个章节都持续可见） */
+  .hero-photo { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .hero-photo video { width: 100%; height: 100%; object-fit: cover; }
+  .hero-photo::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.52); }
 
-  /* ---------- 项目章节 ---------- */
-  .project { position: relative; padding: 100px 40px 60px; max-width: 1180px; margin: 0 auto; }
-  .project + .project { border-top: 1px solid rgba(253,241,225,.08); }
-  .proj-head { margin-bottom: 48px; }
-  .proj-num { font-size: 14px; letter-spacing: .2em; opacity: .5; text-transform: uppercase; }
-  .proj-title { font-family: 'Playfair Display', serif; font-weight: 500; font-size: clamp(38px, 6vw, 74px); line-height: .95; margin-top: 10px; }
-  .proj-cat { margin-top: 12px; font-size: 14px; opacity: .6; letter-spacing: .08em; }
+  /* 噪点 */
+  .grain { position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .page { position: relative; z-index: 1; }
+
+  /* Header（吸顶：滚动后加玻璃背景防内容透出） */
+  .header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: var(--header-y) var(--header-x) 10px; z-index: 50; position: sticky; top: 0; transition: background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+  .header.is-stuck { background: rgba(0,0,0,0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+  .logo { display: inline-flex; align-items: center; gap: 9px; justify-self: start; font-size: var(--logo); font-weight: 600; letter-spacing: -0.03em; color: #fff; }
+  .logo-mark { width: var(--logo-mark); height: var(--logo-mark); }
+
+  #site-nav { display: flex; align-items: center; gap: 8px; justify-self: center; }
+  #site-nav a { height: var(--nav-h); padding: 0 18px; border-radius: 7px; overflow: hidden; position: relative; border: 1px solid rgba(198,198,198,0.55); background: linear-gradient(105deg, #050505 0%, #2a2a2a 48%, #4a4a4a 100%); color: #f3f3f3; font-size: var(--nav); font-weight: 400; letter-spacing: -0.01em; white-space: nowrap; display: inline-flex; align-items: center; transition: background .35s ease, border-color .35s ease, box-shadow .35s ease; }
+  #site-nav a::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.16) 50%, transparent 70%); transform: translateX(-120%); transition: transform .6s ease; }
+  #site-nav a:hover::before { transform: translateX(120%); }
+  #site-nav a:hover { border-color: rgba(235,235,235,0.9); background: linear-gradient(105deg, #111 0%, #3a3a3a 45%, #6a6a6a 100%); box-shadow: 0 0 18px rgba(200,210,230,0.18); }
+
+  .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; height: var(--btn-h); padding: 0 16px; border-radius: 6px; font-size: var(--btn); font-weight: 500; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; cursor: pointer; border: 1px solid #fff; }
+  .btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.45) 48%, transparent 76%); transform: translateX(-130%); transition: transform .65s ease; }
+  .btn:hover::after { transform: translateX(130%); }
+  .btn-solid { background: linear-gradient(180deg, #ffffff 0%, #e7e7e7 48%, #cfcfcf 100%); color: #111; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95); }
+  .header-cta { justify-self: end; }
+
+  /* Hero */
+  .hero { display: flex; align-items: flex-end; justify-content: center; padding: 8px 24px var(--hero-gap); min-height: calc(100vh - var(--header-h)); min-height: calc(100dvh - var(--header-h)); }
+  .hero-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: var(--copy-max); width: 100%; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px; padding: 9px 15px; border-radius: 5px; background: linear-gradient(90deg, #7d7d7d 0%, #2a2a2a 52%, #0a0a0a 100%); color: #f2f2f2; font-size: var(--badge); font-weight: 400; letter-spacing: -0.01em; }
+  .badge-star { width: 18px; height: 20px; fill: #fff; filter: drop-shadow(0 0 3px rgba(255,255,255,0.45)); }
+  h1 { font-size: var(--h1); font-weight: 500; letter-spacing: -0.045em; line-height: 1.12; color: #fff; display: flex; flex-direction: column; align-items: center; }
+  .headline-line { display: block; overflow: hidden; padding: 0.06em 0.15em 0.14em; }
+  h1 em { font-family: "Instrument Serif", "Times New Roman", Times, serif; font-style: italic; font-weight: 400; font-size: 1.08em; letter-spacing: -0.03em; color: #9a9a9a; }
+  .lede { max-width: var(--lede-max); margin-top: 18px; color: #9a9a9a; font-size: var(--lede); font-weight: 400; line-height: 1.55; letter-spacing: -0.015em; }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+  .hero-btn { height: var(--hero-btn-h); padding: 0 18px; }
+  .btn-ghost { background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(0,0,0,0.5) 46%, rgba(150,170,200,0.1)); border: 1px solid rgba(198,198,198,0.55); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .btn-ghost:hover { background: linear-gradient(135deg, rgba(210,225,255,0.18), rgba(0,0,0,0.35) 48%, rgba(180,195,220,0.16)); border-color: rgba(220,230,255,0.75); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 20px rgba(170,200,255,0.22); }
+
+  /* ---------- 项目章节（黑色主题） ---------- */
+  /* 项目区与联系区透明，让固定视频背景持续可见 */
+  .project { position: relative; padding: 96px 40px 60px; max-width: 1180px; margin: 0 auto; }
+  .project + .project { border-top: 1px solid rgba(255,255,255,0.08); }
+  .proj-head { margin-bottom: 44px; }
+  .proj-num { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); opacity: .7; }
+  .proj-title { font-weight: 500; font-size: clamp(34px, 5vw, 58px); letter-spacing: -0.03em; line-height: 1.05; color: #fff; margin-top: 10px; }
+  .proj-cat { margin-top: 12px; font-size: 13.5px; letter-spacing: .04em; color: var(--muted); opacity: .75; }
 
   .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .cell { background: var(--card); border: 1px solid rgba(253,241,225,.12); border-radius: 18px; padding: 24px; }
-  .cell .t { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .5; margin-bottom: 12px; }
-  .cell .v { font-size: 15px; line-height: 1.6; opacity: .92; }
+  .cell { background: linear-gradient(150deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)); border: 1px solid var(--border-soft); border-radius: 14px; padding: 22px; }
+  .cell .t { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .cell .v { font-size: 14.5px; line-height: 1.6; color: #f3f3f3; }
   .cell .kw { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .cell .kw span { padding: 4px 10px; border-radius: 999px; background: rgba(253,241,225,.1); font-size: 12px; opacity: .85; }
+  .cell .kw span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.1); font-size: 11.5px; color: #d8d8d8; }
 
-  .figs { margin-top: 40px; }
-  .figs-title { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; opacity: .5; margin-bottom: 18px; }
-  .fig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-  .fig-card { background: var(--card); border: 1px solid rgba(253,241,225,.12); border-radius: 16px; overflow: hidden; cursor: zoom-in; }
-  .fig-card img { width: 100%; height: 180px; object-fit: cover; display: block; background: #111; transition: transform .3s; }
+  .figs, .flow, .hl { margin-top: 40px; }
+  .figs-title, .flow-title, .hl-title { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+  .fig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .fig-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft); border-radius: 14px; overflow: hidden; cursor: zoom-in; }
+  .fig-card img { width: 100%; height: 170px; object-fit: cover; display: block; background: #0a0a0a; transition: transform .3s; }
   .fig-card:hover img { transform: scale(1.03); }
-  .fig-card .cap { padding: 12px 14px; font-size: 13px; line-height: 1.5; opacity: .8; border-top: 1px solid rgba(253,241,225,.1); }
-  .fig-card .cap b { display: block; font-size: 14px; opacity: 1; margin-bottom: 4px; }
+  .fig-card .cap { padding: 12px 14px; font-size: 13px; line-height: 1.5; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.1); }
+  .fig-card .cap b { display: block; font-size: 13.5px; color: #f3f3f3; margin-bottom: 4px; }
 
-  .flow { margin-top: 40px; }
-  .flow-title { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; opacity: .5; margin-bottom: 18px; }
   .flow-h { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
-  .fnode { background: var(--card); border: 1px solid rgba(253,241,225,.16); border-radius: 14px; padding: 16px 20px; font-size: 14px; line-height: 1.4; flex: 1 1 150px; text-align: center; }
-  .fnode b { display: block; font-size: 15px; margin-bottom: 6px; color: var(--sky); }
-  .farrow { align-self: center; font-size: 20px; opacity: .5; flex: 0 0 auto; }
-  .fthru { border-style: dashed; border-color: rgba(127,180,212,.5); }
-  .fthru b { color: var(--sky); }
+  .fnode { background: rgba(255,255,255,0.04); border: 1px solid var(--border-soft); border-radius: 12px; padding: 14px 18px; font-size: 13.5px; line-height: 1.4; flex: 1 1 150px; text-align: center; color: #d8d8d8; }
+  .fnode b { display: block; font-size: 14px; margin-bottom: 6px; color: #fff; }
+  .farrow { align-self: center; font-size: 18px; color: #666; flex: 0 0 auto; }
+  .fthru { border-style: dashed; border-color: rgba(255,255,255,0.28); }
 
-  .hl { margin-top: 40px; }
-  .hl-title { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; opacity: .5; margin-bottom: 18px; }
   .hl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-  .hl-item { background: var(--card); border: 1px solid rgba(253,241,225,.1); border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5; }
-  .hl-item b { color: var(--sky); }
+  .hl-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 13px 16px; font-size: 13.5px; line-height: 1.5; color: #d8d8d8; }
+  .hl-item b { color: #fff; }
 
-  .gh { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border: 1px solid rgba(253,241,225,.3); border-radius: 999px; font-size: 14px; text-decoration: none; margin-top: 20px; transition: background .2s; }
-  .gh:hover { background: rgba(253,241,225,.08); }
+  .gh { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; font-size: 13.5px; color: #fff; text-decoration: none; margin-top: 20px; transition: background .2s, border-color .2s; }
+  .gh:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.5); }
 
-  .contact { padding: 120px 40px; text-align: center; }
-  .contact h2 { font-family: 'Playfair Display', serif; font-weight: 500; font-size: clamp(40px, 7vw, 90px); margin-bottom: 20px; }
-  .contact p { font-size: 18px; opacity: .8; }
+  /* 联系（仅保留单一邮箱入口） */
+  .contact { padding: 130px 40px 150px; text-align: center; }
+  .contact h2 { font-weight: 500; font-size: clamp(40px, 6vw, 72px); letter-spacing: -0.03em; margin-bottom: 20px; }
+  .contact p { font-size: 17px; color: var(--muted); }
+  .contact p + p { margin-top: 10px; }
+  .contact a { color: #fff; border-bottom: 1px solid rgba(255,255,255,0.3); transition: border-color .2s; }
+  .contact a:hover { border-color: #fff; }
 
-  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+  section[id] { scroll-margin-top: calc(var(--header-h) + 12px); }
+
+  /* 入场动画 */
+  .appear { opacity: 1; animation-duration: 1.05s; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes in-scale { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: none; } }
+  @keyframes in-soft { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes in-mask { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+  @keyframes in-pop { 0% { opacity: 0; transform: scale(0.9); } 70% { opacity: 1; transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes in-btn { from { opacity: 0; transform: translateY(18px) scale(0.94); } to { opacity: 1; transform: none; } }
+  @keyframes in-side { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+  @keyframes in-star { from { opacity: 0; transform: scale(0.2) rotate(-50deg); } 65% { opacity: 1; transform: scale(1.2) rotate(8deg); } to { opacity: 1; transform: none; } }
+  @keyframes in-em { from { opacity: 0.35; filter: blur(4px); } to { opacity: 1; filter: none; } }
+
+  .appear--scale { animation-name: in-scale; }
+  .appear--soft { animation-name: in-soft; }
+  .appear--mask { animation-name: in-mask; }
+  .appear--pop { animation-name: in-pop; }
+  .appear--btn { animation-name: in-btn; }
+  .appear--side { animation-name: in-side; }
+  .badge-star { animation: in-star .9s cubic-bezier(0.16,1,0.3,1) both; animation-delay: .28s; }
+  h1 em { animation: in-em 1.2s cubic-bezier(0.16,1,0.3,1) both; animation-delay: .72s; }
+
+  /* 章节滚动显现 */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.on { opacity: 1; transform: translateY(0); }
 
-  .lightbox { position: fixed; inset: 0; background: rgba(5,10,12,.92); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 40px; cursor: zoom-out; }
+  /* Lightbox */
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 200; display: none; align-items: center; justify-content: center; padding: 40px; cursor: zoom-out; }
   .lightbox.on { display: flex; }
   .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 8px; }
-  .lightbox .lb-cap { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 14px; opacity: .85; text-align: center; max-width: 80vw; }
+  .lightbox .lb-cap { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 14px; color: var(--muted); text-align: center; max-width: 80vw; }
 
-  @media (max-width: 768px) {
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .appear, .hero-photo, .hero h1 em, .badge-star, .reveal { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
+  }
+  @media (max-width: 900px) {
+    html, body { height: auto; overflow-y: auto; }
+    .header { grid-template-columns: 1fr auto; }
+    #site-nav { display: none; }
+    .hero { padding: 20px 20px 64px; min-height: auto; }
+    h1 { font-size: 36px; }
+    .project { padding: 64px 20px 40px; }
     .grid4 { grid-template-columns: 1fr 1fr; }
-    .project { padding: 70px 20px 40px; }
     .fig-grid { grid-template-columns: 1fr 1fr; }
-    .hero-title { font-size: 20vw; }
+    .contact { padding: 90px 20px 100px; }
   }
 </style>
 </head>
-<body>
+<body style="background:#000;color:#fff">
 
-  <!-- HERO -->
-  <div class="cinema" id="cinema">
-    <div class="stage">
-      <div class="hero-title" id="heroTitle">陈柯霖</div>
-      <div class="hero-contact" id="heroContact">chenkelin@126.com <span class="sep">·</span> 15000163796</div>
-      <div class="hero-sub" id="heroSub">
-        <p>把 AI Agent 搬进分子诊断——从机器学习标志物发现，到 IVD 产品落地。</p>
-        <div class="tagline">
-          <span class="tag">机器学习</span><span class="tag">AI Agent 工作流</span><span class="tag">液体活检 IVD</span><span class="tag">单细胞蛋白</span>
-        </div>
-      </div>
-      <div class="hint" id="hint">向下滚动 ↓</div>
-    </div>
+  <div class="grain"></div>
+  <div class="hero-photo">
+    <video autoplay muted loop playsinline>
+      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260818_072341_50851634-bbc3-4c33-9acc-7647d4db44aa.mp4" type="video/mp4" />
+    </video>
   </div>
 
-  <!-- 项目 1：ESCA -->
-  <section class="project reveal">
-    <div class="proj-head">
-      <div class="proj-num">Project 01 · 机器学习标志物发现</div>
-      <div class="proj-title">ESCA 甲基化检测 IVD</div>
-      <div class="proj-cat">食管癌辅助诊断 · 机器学习靶点筛选全流程</div>
-    </div>
-    <div class="grid4">
-      <div class="cell"><div class="t">背景</div><div class="v">食管癌辅助诊断，cfDNA 甲基化是理想标志物来源。</div><div class="kw"><span>食管癌</span><span>cfDNA</span><span>甲基化</span></div></div>
-      <div class="cell"><div class="t">方案</div><div class="v">整合 TCGA-ESCA + 3 个 GEO 数据集，跨平台批次校正 → 差异甲基化 → 三层递进过滤 → 机器学习特征选择 → 独立验证 → SHAP 可解释性。</div><div class="kw"><span>ElasticNet</span><span>LASSO</span><span>Boruta</span><span>Bootstrap</span><span>GroupKFold</span><span>SHAP</span></div></div>
-      <div class="cell"><div class="t">结果</div><div class="v">AUC &gt; 0.95，产出组织→cfDNA 的 qMSP Panel，闭环 20 条代码审查问题。</div><div class="kw"><span>AUC&gt;0.95</span><span>qMSP Panel</span><span>code-review</span></div></div>
-      <div class="cell"><div class="t">创新点</div><div class="v">预先注册 + 功效分析驱动样本量 + GroupKFold donor 级交叉验证 + ML Tier 分级。</div><div class="kw"><span>预先注册</span><span>功效分析</span><span>ML Tier</span></div></div>
+  <div class="page">
+    <header class="header">
+      <a class="logo" href="#top" aria-label="陈柯霖">
+        <svg class="logo-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="rotate(-30 12 12)"><circle cx="7.3" cy="3.2" r="1.45"/><rect x="5.5" y="4.7" width="3.6" height="14.6" rx="1.8"/><rect x="14.9" y="4.7" width="3.6" height="14.6" rx="1.8"/><circle cx="16.7" cy="20.8" r="1.45"/></g></svg>
+        陈柯霖
+      </a>
+      <nav id="site-nav" aria-label="Primary">
+        <a href="#esca" class="appear appear--scale" style="animation-delay:.16s">ESCA</a>
+        <a href="#harness" class="appear appear--soft" style="animation-delay:.28s">harness</a>
+        <a href="#scwb" class="appear appear--scale" style="animation-delay:.40s">scWB</a>
+        <a href="#ivd" class="appear appear--soft" style="animation-delay:.52s">液体活检</a>
+        <a href="#thesis" class="appear appear--scale" style="animation-delay:.64s">硕士外泌体</a>
+        <a href="#contact" class="appear appear--soft" style="animation-delay:.76s">联系</a>
+      </nav>
+    </header>
+
+    <main class="hero" id="top">
+      <div class="hero-copy">
+        <div class="badge appear appear--pop" style="animation-delay:.22s">
+          <svg class="badge-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6C12.55 2.6 12.88 3.15 13.08 4.7c.62 4.7 1.52 5.6 6.22 6.22 1.55.2 2.1.53 2.1 1.08s-.55.88-2.1 1.08c-4.7.62-5.6 1.52-6.22 6.22-.2 1.55-.53 2.1-1.08 2.1s-.88-.55-1.08-2.1c-.62-4.7-1.52-5.6-6.22-6.22C3.15 12.88 2.6 12.55 2.6 12s.55-.88 2.1-1.08c4.7-.62 5.6-1.52 6.22-6.22C11.12 3.15 11.45 2.6 12 2.6Z"/></svg>
+          AI × 生物医药
+        </div>
+        <h1>
+          <span class="headline-line appear appear--mask" style="animation-delay:.42s">把 <em>AI Agent</em> 搬进</span>
+          <span class="headline-line appear appear--mask" style="animation-delay:.62s">分子诊断</span>
+        </h1>
+        <p class="lede appear appear--soft" style="animation-delay:.82s; animation-duration:1.25s">生物信息工程师，从机器学习标志物发现，到体外诊断（IVD）产品落地。</p>
+        <div class="hero-actions">
+          <a class="btn btn-solid hero-btn appear appear--btn" style="animation-delay:.96s" href="#projects">查看项目</a>
+        </div>
+      </div>
+    </main>
+
+    <div id="projects">
+      <!-- 项目 1：ESCA -->
+      <section class="project reveal" id="esca">
+        <div class="proj-head">
+          <div class="proj-num">Project 01 · 机器学习标志物发现</div>
+          <div class="proj-title">ESCA 甲基化检测 IVD</div>
+          <div class="proj-cat">食管癌辅助诊断 · 机器学习靶点筛选全流程</div>
+        </div>
+        <div class="grid4">
+          <div class="cell"><div class="t">背景</div><div class="v">食管癌辅助诊断，cfDNA 甲基化是理想标志物来源。</div><div class="kw"><span>食管癌</span><span>cfDNA</span><span>甲基化</span></div></div>
+          <div class="cell"><div class="t">方案</div><div class="v">整合 TCGA-ESCA + 3 个 GEO 数据集，跨平台批次校正 → 差异甲基化 → 三层递进过滤 → 机器学习特征选择 → 独立验证 → SHAP 可解释性。</div><div class="kw"><span>ElasticNet</span><span>LASSO</span><span>Boruta</span><span>Bootstrap</span><span>GroupKFold</span><span>SHAP</span></div></div>
+          <div class="cell"><div class="t">结果</div><div class="v">AUC &gt; 0.95，产出组织→cfDNA 的 qMSP Panel，闭环 20 条代码审查问题。</div><div class="kw"><span>AUC&gt;0.95</span><span>qMSP Panel</span><span>code-review</span></div></div>
+          <div class="cell"><div class="t">创新点</div><div class="v">预先注册 + 功效分析驱动样本量 + GroupKFold donor 级交叉验证 + ML Tier 分级。</div><div class="kw"><span>预先注册</span><span>功效分析</span><span>ML Tier</span></div></div>
+        </div>
+
+        <div class="flow">
+          <div class="flow-title">分析流水线</div>
+          <div class="flow-h">
+            <div class="fnode"><b>Phase A</b>差异甲基化<br>EPIC→HM450 · ComBat · limma</div><div class="farrow">→</div>
+            <div class="fnode"><b>Phase B</b>三层过滤<br>Tier I/II/III</div><div class="farrow">→</div>
+            <div class="fnode"><b>Phase C</b>ML 特征选择<br>ElasticNet/LASSO · Bootstrap · Boruta</div><div class="farrow">→</div>
+            <div class="fnode"><b>Phase D</b>独立验证<br>Hold-out · SHAP</div><div class="farrow">→</div>
+            <div class="fnode"><b>Phase E</b>qMSP Panel<br>组织转 cfDNA</div>
+          </div>
+        </div>
+
+        <div class="figs">
+          <div class="figs-title">关键结果（点击查看大图）</div>
+          <div class="fig-grid">
+            <div class="fig-card" onclick="openLB('images/fig-volcano.png','差异甲基化火山图：ComBat 批次校正后差异位点分布（|Δβ|>0.3，adj.P<0.01）')"><img src="images/fig-volcano.png" alt="火山图"><div class="cap"><b>差异甲基化火山图</b>ComBat 批次校正后差异位点分布</div></div>
+            <div class="fig-card" onclick="openLB('images/fig-bootstrap.png','Bootstrap 稳定性：1000 次特征频率，≥70% 稳定')"><img src="images/fig-bootstrap.png" alt="Bootstrap"><div class="cap"><b>Bootstrap 稳定性</b>1000 次特征频率</div></div>
+            <div class="fig-card" onclick="openLB('images/fig-boruta.png','Boruta 特征选择 + 三重证据：左饼图 Confirmed 132/Tentative 93/Rejected 736，右 EN×Bootstrap×Boruta 三重证据韦恩图，中心交集 17=Tier 1')"><img src="images/fig-boruta.png" alt="Boruta"><div class="cap"><b>Boruta 特征选择 + 三重证据</b>饼图 + EN×Bootstrap×Boruta 韦恩图</div></div>
+            <div class="fig-card" onclick="openLB('images/fig-roc.png','ROC 曲线：独立验证集 AUC > 0.95')"><img src="images/fig-roc.png" alt="ROC"><div class="cap"><b>ROC 曲线</b>独立验证集 AUC &gt; 0.95</div></div>
+            <div class="fig-card" onclick="openLB('images/fig-shap.png','SHAP 特征重要性：哪些甲基化位点驱动预测')"><img src="images/fig-shap.png" alt="SHAP"><div class="cap"><b>SHAP 特征重要性</b>驱动预测的甲基化位点</div></div>
+          </div>
+        </div>
+
+        <div class="hl">
+          <div class="hl-title">流程设计亮点</div>
+          <div class="hl-list">
+            <div class="hl-item"><b>预先注册</b>分析协议（Pre-registration）</div>
+            <div class="hl-item"><b>功效分析驱动</b>样本量设计（power 计算）</div>
+            <div class="hl-item"><b>跨平台批次校正</b>EPIC→HM450 探针匹配 + ComBat</div>
+            <div class="hl-item"><b>GroupKFold</b>donor 级交叉验证，避免数据泄漏</div>
+            <div class="hl-item"><b>ML Tier 分级</b>pre-registered（Tier 1-4）</div>
+            <div class="hl-item"><b>三层递进过滤</b>启动子/CpG岛 → 增强子/DHS → 基因体</div>
+            <div class="hl-item"><b>Bootstrap 1000 次</b>稳定性 + Boruta 确认</div>
+            <div class="hl-item"><b>SHAP 可解释性</b>已知标志物 KCNA3/NELL1/TAC1 对比</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 项目 2：harness-IVD -->
+      <section class="project reveal" id="harness">
+        <div class="proj-head">
+          <div class="proj-num">Project 02 · AI Agent 工作流 · 开源</div>
+          <div class="proj-title">harness-IVD</div>
+          <div class="proj-cat">个人 AI 研发工作流 · 8 个自包含 skill</div>
+        </div>
+        <div class="grid4">
+          <div class="cell"><div class="t">背景</div><div class="v">医药研发文档的正确性无法用自动化测试兜底。</div><div class="kw"><span>医药研发</span><span>文档质控</span></div></div>
+          <div class="cell"><div class="t">方案</div><div class="v">Matt 工程流程 + 人工审查门（human-in-the-loop）+ IVD 领域层，固化为 8 个自包含 skill。</div><div class="kw"><span>Agent 工作流</span><span>审查门</span><span>IVD 层</span></div></div>
+          <div class="cell"><div class="t">结果</div><div class="v">GitHub 公开，纯 Markdown，可迁移到 Claude Code / Codex。</div><div class="kw"><span>开源</span><span>可迁移</span></div></div>
+          <div class="cell"><div class="t">创新点</div><div class="v">人机协同质控 + IVD 领域语言 + 自包含 skill 集合。</div><div class="kw"><span>人机协同</span><span>自包含</span></div></div>
+        </div>
+        <a class="gh" href="https://github.com/kelinchen/harness-IVD" target="_blank" rel="noopener">↗ 查看 GitHub 仓库</a>
+        <div class="flow">
+          <div class="flow-title">8 环节流程</div>
+          <div class="flow-h">
+            <div class="fnode"><b>router</b>总入口</div><div class="farrow">→</div>
+            <div class="fnode"><b>grill</b>访谈打磨</div><div class="farrow">→</div>
+            <div class="fnode"><b>plan</b>计划分解</div><div class="farrow">→</div>
+            <div class="fnode"><b>execute</b>执行验证</div><div class="farrow">→</div>
+            <div class="fnode"><b>gate</b>人工审查门</div><div class="farrow">→</div>
+            <div class="fnode"><b>review</b>双轴审查</div>
+          </div>
+          <div class="flow-h" style="margin-top:14px;">
+            <div class="fnode fthru"><b>memory</b>外部记忆 · 贯穿全流程</div>
+            <div class="fnode fthru"><b>ivd</b>IVD 领域层 · 贯穿全流程</div>
+          </div>
+        </div>
+        <div class="hl">
+          <div class="hl-title">核心思想</div>
+          <div class="hl-list">
+            <div class="hl-item">Matt 用测试验证代码，我叠加<b>人工审查门</b>——医药研发产出无法用自动化测试兜底。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 项目 3：scWB -->
+      <section class="project reveal" id="scwb">
+        <div class="proj-head">
+          <div class="proj-num">Project 03 · 单细胞蛋白 · AI Agent 多 Agent 体系</div>
+          <div class="proj-title">scWB 单细胞蛋白分析</div>
+          <div class="proj-cat">技术路线论证 · 靶标自动查询 · 多 Agent 结果预测</div>
+        </div>
+        <div class="grid4">
+          <div class="cell"><div class="t">背景</div><div class="v">单细胞蛋白检测平台立项，需论证技术路线并解决数据混乱、靶标选择依赖人工的问题。</div><div class="kw"><span>单细胞</span><span>平台立项</span></div></div>
+          <div class="cell"><div class="t">方案</div><div class="v">利用多 Agent 体系实现靶标自动查询、数据预处理与结果预测的全流程自动化。</div><div class="kw"><span>多 Agent</span><span>自动查询</span><span>预测模型</span></div></div>
+          <div class="cell"><div class="t">结果</div><div class="v">三模块落地，任意 N 靶标通用，主导检测限提升研究。</div><div class="kw"><span>N 靶标</span><span>检测限</span></div></div>
+          <div class="cell"><div class="t">创新点</div><div class="v">AI Agent 多 Agent 体系 + 任意 N 靶标通用预处理框架。</div><div class="kw"><span>多 Agent</span><span>4 步流水线</span></div></div>
+        </div>
+        <div class="flow">
+          <div class="flow-title">多 Agent 三模块逻辑流程</div>
+          <div class="flow-h">
+            <div class="fnode"><b>模块一 · 靶标自动查询</b>HPA 蛋白表达<br>CCLE 基因表达<br>UniProt / BLAST</div><div class="farrow">→</div>
+            <div class="fnode"><b>模块二 · 数据预处理</b>筛选峰 → 去SNR<br>IQR 离群 → 去离群</div><div class="farrow">→</div>
+            <div class="fnode"><b>模块三 · 多 Agent 结果预测</b>scWB 电泳图预测</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 项目 4：液体活检 IVD -->
+      <section class="project reveal" id="ivd">
+        <div class="proj-head">
+          <div class="proj-num">Project 04 · IVD 研发与注册申报</div>
+          <div class="proj-title">尿路上皮癌甲基化检测试剂盒</div>
+          <div class="proj-cat">6 基因甲基化检测 · 分析性能评估 · 注册申报</div>
+        </div>
+        <div class="grid4">
+          <div class="cell"><div class="t">背景</div><div class="v">尿路上皮癌 6 基因甲基化检测试剂盒（荧光 PCR 法）研发与注册申报。</div><div class="kw"><span>6 基因</span><span>荧光 PCR</span></div></div>
+          <div class="cell"><div class="t">方案</div><div class="v">分析性能评估（准确性/LOD/精密度/特异性/稳定性/阳性判断值）+ 6 基因联合判读模型（逻辑回归）+ 设计开发文档（107 号规范）。</div><div class="kw"><span>分析性能</span><span>逻辑回归</span><span>107 号</span></div></div>
+          <div class="cell"><div class="t">结果</div><div class="v">产出整套验证方案与报告，确定阳性判断值 cut-off，整理注册申报资料。</div><div class="kw"><span>验证报告</span><span>注册申报</span></div></div>
+          <div class="cell"><div class="t">创新点</div><div class="v">逻辑回归 ΔCt 加权风险评分 + 约登指数确定 cut-off + 107 号条款自查。</div><div class="kw"><span>ΔCt 风险评分</span><span>约登指数</span><span>107 号自查</span></div></div>
+        </div>
+        <div class="flow">
+          <div class="flow-title">研发全流程</div>
+          <div class="flow-h">
+            <div class="fnode"><b>分析性能评估</b>准确性 · LOD<br>精密度 · 特异性<br>稳定性 · 阳性判断值</div><div class="farrow">→</div>
+            <div class="fnode"><b>联合判读模型</b>逻辑回归<br>ΔCt 加权风险评分<br>ROC · 约登指数</div><div class="farrow">→</div>
+            <div class="fnode"><b>设计开发文档</b>策划→输入→输出<br>验证→评审→转换<br>107 号条款自查</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 项目 5：硕士论文 + 外泌体 -->
+      <section class="project reveal" id="thesis">
+        <div class="proj-head">
+          <div class="proj-num">Project 05 · 湿实验能力</div>
+          <div class="proj-title">硕士论文 · 外泌体研发</div>
+          <div class="proj-cat">基因克隆 · 载体构建 · 过表达 · qPCR · WB</div>
+        </div>
+        <div class="grid4">
+          <div class="cell"><div class="t">背景</div><div class="v">分子生物学与免疫蛋白实验功底，湿实验全流程。</div><div class="kw"><span>qPCR</span><span>WB</span><span>克隆</span></div></div>
+          <div class="cell"><div class="t">方案</div><div class="v">硕士课题：萱草 AP2/ERF 家族鉴定 + HfERF060 克隆过表达；外泌体：SEC 分离 + 多靶点 qPCR。</div><div class="kw"><span>载体构建</span><span>过表达</span><span>SEC 分离</span></div></div>
+          <div class="cell"><div class="t">结果</div><div class="v">HfERF060 过表达增强耐高温（qPCR+酶活证实）；外泌体 5 种来源质控 + 26 靶点 qPCR。</div><div class="kw"><span>耐高温</span><span>26 靶点</span></div></div>
+          <div class="cell"><div class="t">创新点</div><div class="v">基因克隆 → 载体构建 → 过表达 → 表型验证全流程。</div><div class="kw"><span>克隆</span><span>过表达</span></div></div>
+        </div>
+        <div class="flow">
+          <div class="flow-title">湿实验能力</div>
+          <div class="flow-h">
+            <div class="fnode"><b>基因克隆</b>HfERF060<br>957bp</div><div class="farrow">→</div>
+            <div class="fnode"><b>载体构建</b>过表达载体</div><div class="farrow">→</div>
+            <div class="fnode"><b>过表达</b>烟草遗传转化</div><div class="farrow">→</div>
+            <div class="fnode"><b>表型验证</b>qPCR · 酶活</div>
+          </div>
+        </div>
+        <div class="figs">
+          <div class="figs-title">关键结果（点击查看大图）</div>
+          <div class="fig-grid">
+            <div class="fig-card" onclick="openLB('images/fig-phylo.jpeg','萱草 AP2/ERF 家族系统进化树（NJ 系统发育树）')"><img src="images/fig-phylo.jpeg" alt="系统进化树"><div class="cap"><b>系统进化树</b>AP2/ERF 家族 153 成员</div></div>
+            <div class="fig-card" onclick="openLB('images/fig-qpcr.jpeg','T1 转基因烟草 HfERF060 定量验证（***代表极显著差异，P<0.001）')"><img src="images/fig-qpcr.jpeg" alt="qPCR"><div class="cap"><b>qPCR 定量验证</b>T1 转基因烟草 HfERF060 表达</div></div>
+            <div class="fig-card" onclick="openLB('images/fig-wb.png','外泌体 WB 鉴定（H1-10 样本）')"><img src="images/fig-wb.png" alt="WB"><div class="cap"><b>WB 鉴定</b>外泌体标志蛋白</div></div>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <div class="flow">
-      <div class="flow-title">分析流水线</div>
-      <div class="flow-h">
-        <div class="fnode"><b>Phase A</b>差异甲基化<br>EPIC→HM450 · ComBat · limma</div><div class="farrow">→</div>
-        <div class="fnode"><b>Phase B</b>三层过滤<br>Tier I/II/III</div><div class="farrow">→</div>
-        <div class="fnode"><b>Phase C</b>ML 特征选择<br>ElasticNet/LASSO · Bootstrap · Boruta</div><div class="farrow">→</div>
-        <div class="fnode"><b>Phase D</b>独立验证<br>Hold-out · SHAP</div><div class="farrow">→</div>
-        <div class="fnode"><b>Phase E</b>qMSP Panel<br>组织转 cfDNA</div>
-      </div>
-    </div>
+    <!-- 联系（邮箱 + 手机/微信） -->
+    <section class="contact reveal" id="contact">
+      <h2>联系我</h2>
+      <p><a href="mailto:chenkelin@126.com">chenkelin@126.com</a></p>
+      <p><a href="tel:15000163796">15000163796（微信）</a></p>
+    </section>
 
-    <div class="figs">
-      <div class="figs-title">关键结果（点击查看大图）</div>
-      <div class="fig-grid">
-        <div class="fig-card" onclick="openLB('images/fig-volcano.png','差异甲基化火山图：ComBat 批次校正后差异位点分布（|Δβ|>0.3，adj.P<0.01）')"><img src="images/fig-volcano.png" alt="火山图"><div class="cap"><b>差异甲基化火山图</b>ComBat 批次校正后差异位点分布</div></div>
-        <div class="fig-card" onclick="openLB('images/fig-bootstrap.png','Bootstrap 稳定性：1000 次特征频率，≥70% 稳定')"><img src="images/fig-bootstrap.png" alt="Bootstrap"><div class="cap"><b>Bootstrap 稳定性</b>1000 次特征频率</div></div>
-        <div class="fig-card" onclick="openLB('images/fig-boruta.png','Boruta 特征选择 + 三重证据：左饼图 Confirmed 132/Tentative 93/Rejected 736，右 EN×Bootstrap×Boruta 三重证据韦恩图，中心交集 17=Tier 1')"><img src="images/fig-boruta.png" alt="Boruta"><div class="cap"><b>Boruta 特征选择 + 三重证据</b>饼图 + EN×Bootstrap×Boruta 韦恩图</div></div>
-        <div class="fig-card" onclick="openLB('images/fig-roc.png','ROC 曲线：独立验证集 AUC > 0.95')"><img src="images/fig-roc.png" alt="ROC"><div class="cap"><b>ROC 曲线</b>独立验证集 AUC &gt; 0.95</div></div>
-        <div class="fig-card" onclick="openLB('images/fig-shap.png','SHAP 特征重要性：哪些甲基化位点驱动预测')"><img src="images/fig-shap.png" alt="SHAP"><div class="cap"><b>SHAP 特征重要性</b>驱动预测的甲基化位点</div></div>
-      </div>
+    <!-- lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLB()">
+      <img id="lbImg" src="" alt="">
+      <div class="lb-cap" id="lbCap"></div>
     </div>
-
-    <div class="hl">
-      <div class="hl-title">流程设计亮点</div>
-      <div class="hl-list">
-        <div class="hl-item"><b>预先注册</b>分析协议（Pre-registration）</div>
-        <div class="hl-item"><b>功效分析驱动</b>样本量设计（power 计算）</div>
-        <div class="hl-item"><b>跨平台批次校正</b>EPIC→HM450 探针匹配 + ComBat</div>
-        <div class="hl-item"><b>GroupKFold</b>donor 级交叉验证，避免数据泄漏</div>
-        <div class="hl-item"><b>ML Tier 分级</b>pre-registered（Tier 1-4）</div>
-        <div class="hl-item"><b>三层递进过滤</b>启动子/CpG岛 → 增强子/DHS → 基因体</div>
-        <div class="hl-item"><b>Bootstrap 1000 次</b>稳定性 + Boruta 确认</div>
-        <div class="hl-item"><b>SHAP 可解释性</b>已知标志物 KCNA3/NELL1/TAC1 对比</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 项目 2：harness-IVD -->
-  <section class="project reveal">
-    <div class="proj-head">
-      <div class="proj-num">Project 02 · AI Agent 工作流 · 开源</div>
-      <div class="proj-title">harness-IVD</div>
-      <div class="proj-cat">个人 AI 研发工作流 · 8 个自包含 skill</div>
-    </div>
-    <div class="grid4">
-      <div class="cell"><div class="t">背景</div><div class="v">医药研发文档的正确性无法用自动化测试兜底。</div><div class="kw"><span>医药研发</span><span>文档质控</span></div></div>
-      <div class="cell"><div class="t">方案</div><div class="v">Matt 工程流程 + 人工审查门（human-in-the-loop）+ IVD 领域层，固化为 8 个自包含 skill。</div><div class="kw"><span>Agent 工作流</span><span>审查门</span><span>IVD 层</span></div></div>
-      <div class="cell"><div class="t">结果</div><div class="v">GitHub 公开，纯 Markdown，可迁移到 Claude Code / Codex。</div><div class="kw"><span>开源</span><span>可迁移</span></div></div>
-      <div class="cell"><div class="t">创新点</div><div class="v">人机协同质控 + IVD 领域语言 + 自包含 skill 集合。</div><div class="kw"><span>人机协同</span><span>自包含</span></div></div>
-    </div>
-    <a class="gh" href="https://github.com/kelinchen/harness-IVD" target="_blank" rel="noopener">↗ 查看 GitHub 仓库</a>
-    <div class="flow">
-      <div class="flow-title">8 环节流程</div>
-      <div class="flow-h">
-        <div class="fnode"><b>router</b>总入口</div><div class="farrow">→</div>
-        <div class="fnode"><b>grill</b>访谈打磨</div><div class="farrow">→</div>
-        <div class="fnode"><b>plan</b>计划分解</div><div class="farrow">→</div>
-        <div class="fnode"><b>execute</b>执行验证</div><div class="farrow">→</div>
-        <div class="fnode"><b>gate</b>人工审查门</div><div class="farrow">→</div>
-        <div class="fnode"><b>review</b>双轴审查</div>
-      </div>
-      <div class="flow-h" style="margin-top:14px;">
-        <div class="fnode fthru"><b>memory</b>外部记忆 · 贯穿全流程</div>
-        <div class="fnode fthru"><b>ivd</b>IVD 领域层 · 贯穿全流程</div>
-      </div>
-    </div>
-    <div class="hl">
-      <div class="hl-title">核心思想</div>
-      <div class="hl-list">
-        <div class="hl-item">Matt 用测试验证代码，我叠加<b>人工审查门</b>——医药研发产出无法用自动化测试兜底。</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 项目 3：scWB -->
-  <section class="project reveal">
-    <div class="proj-head">
-      <div class="proj-num">Project 03 · 单细胞蛋白 · AI Agent 多 Agent 体系</div>
-      <div class="proj-title">scWB 单细胞蛋白分析</div>
-      <div class="proj-cat">技术路线论证 · 靶标自动查询 · 多 Agent 结果预测</div>
-    </div>
-    <div class="grid4">
-      <div class="cell"><div class="t">背景</div><div class="v">单细胞蛋白检测平台立项，需论证技术路线并解决数据混乱、靶标选择依赖人工的问题。</div><div class="kw"><span>单细胞</span><span>平台立项</span></div></div>
-      <div class="cell"><div class="t">方案</div><div class="v">利用多 Agent 体系实现靶标自动查询、数据预处理与结果预测的全流程自动化。</div><div class="kw"><span>多 Agent</span><span>自动查询</span><span>预测模型</span></div></div>
-      <div class="cell"><div class="t">结果</div><div class="v">三模块落地，任意 N 靶标通用，主导检测限提升研究。</div><div class="kw"><span>N 靶标</span><span>检测限</span></div></div>
-      <div class="cell"><div class="t">创新点</div><div class="v">AI Agent 多 Agent 体系 + 任意 N 靶标通用预处理框架。</div><div class="kw"><span>多 Agent</span><span>4 步流水线</span></div></div>
-    </div>
-    <div class="flow">
-      <div class="flow-title">多 Agent 三模块逻辑流程</div>
-      <div class="flow-h">
-        <div class="fnode"><b>模块一 · 靶标自动查询</b>HPA 蛋白表达<br>CCLE 基因表达<br>UniProt / BLAST</div><div class="farrow">→</div>
-        <div class="fnode"><b>模块二 · 数据预处理</b>筛选峰 → 去SNR<br>IQR 离群 → 去离群</div><div class="farrow">→</div>
-        <div class="fnode"><b>模块三 · 多 Agent 结果预测</b>scWB 电泳图预测</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 项目 4：液体活检 IVD -->
-  <section class="project reveal">
-    <div class="proj-head">
-      <div class="proj-num">Project 04 · IVD 研发与注册申报</div>
-      <div class="proj-title">尿路上皮癌甲基化检测试剂盒</div>
-      <div class="proj-cat">6 基因甲基化检测 · 分析性能评估 · 注册申报</div>
-    </div>
-    <div class="grid4">
-      <div class="cell"><div class="t">背景</div><div class="v">尿路上皮癌 6 基因甲基化检测试剂盒（荧光 PCR 法）研发与注册申报。</div><div class="kw"><span>6 基因</span><span>荧光 PCR</span></div></div>
-      <div class="cell"><div class="t">方案</div><div class="v">分析性能评估（准确性/LOD/精密度/特异性/稳定性/阳性判断值）+ 6 基因联合判读模型（逻辑回归）+ 设计开发文档（107 号规范）。</div><div class="kw"><span>分析性能</span><span>逻辑回归</span><span>107 号</span></div></div>
-      <div class="cell"><div class="t">结果</div><div class="v">产出整套验证方案与报告，确定阳性判断值 cut-off，整理注册申报资料。</div><div class="kw"><span>验证报告</span><span>注册申报</span></div></div>
-      <div class="cell"><div class="t">创新点</div><div class="v">逻辑回归 ΔCt 加权风险评分 + 约登指数确定 cut-off + 107 号条款自查。</div><div class="kw"><span>ΔCt 风险评分</span><span>约登指数</span><span>107 号自查</span></div></div>
-    </div>
-    <div class="flow">
-      <div class="flow-title">研发全流程</div>
-      <div class="flow-h">
-        <div class="fnode"><b>分析性能评估</b>准确性 · LOD<br>精密度 · 特异性<br>稳定性 · 阳性判断值</div><div class="farrow">→</div>
-        <div class="fnode"><b>联合判读模型</b>逻辑回归<br>ΔCt 加权风险评分<br>ROC · 约登指数</div><div class="farrow">→</div>
-        <div class="fnode"><b>设计开发文档</b>策划→输入→输出<br>验证→评审→转换<br>107 号条款自查</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 项目 5：硕士论文 + 外泌体 -->
-  <section class="project reveal">
-    <div class="proj-head">
-      <div class="proj-num">Project 05 · 湿实验能力</div>
-      <div class="proj-title">硕士论文 · 外泌体研发</div>
-      <div class="proj-cat">基因克隆 · 载体构建 · 过表达 · qPCR · WB</div>
-    </div>
-    <div class="grid4">
-      <div class="cell"><div class="t">背景</div><div class="v">分子生物学与免疫蛋白实验功底，湿实验全流程。</div><div class="kw"><span>qPCR</span><span>WB</span><span>克隆</span></div></div>
-      <div class="cell"><div class="t">方案</div><div class="v">硕士课题：萱草 AP2/ERF 家族鉴定 + HfERF060 克隆过表达；外泌体：SEC 分离 + 多靶点 qPCR。</div><div class="kw"><span>载体构建</span><span>过表达</span><span>SEC 分离</span></div></div>
-      <div class="cell"><div class="t">结果</div><div class="v">HfERF060 过表达增强耐高温（qPCR+酶活证实）；外泌体 5 种来源质控 + 26 靶点 qPCR。</div><div class="kw"><span>耐高温</span><span>26 靶点</span></div></div>
-      <div class="cell"><div class="t">创新点</div><div class="v">基因克隆 → 载体构建 → 过表达 → 表型验证全流程。</div><div class="kw"><span>克隆</span><span>过表达</span></div></div>
-    </div>
-    <div class="flow">
-      <div class="flow-title">湿实验能力</div>
-      <div class="flow-h">
-        <div class="fnode"><b>基因克隆</b>HfERF060<br>957bp</div><div class="farrow">→</div>
-        <div class="fnode"><b>载体构建</b>过表达载体</div><div class="farrow">→</div>
-        <div class="fnode"><b>过表达</b>烟草遗传转化</div><div class="farrow">→</div>
-        <div class="fnode"><b>表型验证</b>qPCR · 酶活</div>
-      </div>
-    </div>
-    <div class="figs">
-      <div class="figs-title">关键结果（点击查看大图）</div>
-      <div class="fig-grid">
-        <div class="fig-card" onclick="openLB('images/fig-phylo.jpeg','萱草 AP2/ERF 家族系统进化树（NJ 系统发育树）')"><img src="images/fig-phylo.jpeg" alt="系统进化树"><div class="cap"><b>系统进化树</b>AP2/ERF 家族 153 成员</div></div>
-        <div class="fig-card" onclick="openLB('images/fig-qpcr.jpeg','T1 转基因烟草 HfERF060 定量验证（***代表极显著差异，P<0.001）')"><img src="images/fig-qpcr.jpeg" alt="qPCR"><div class="cap"><b>qPCR 定量验证</b>T1 转基因烟草 HfERF060 表达</div></div>
-        <div class="fig-card" onclick="openLB('images/fig-wb.png','外泌体 WB 鉴定（H1-10 样本）')"><img src="images/fig-wb.png" alt="WB"><div class="cap"><b>WB 鉴定</b>外泌体标志蛋白</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 联系 -->
-  <section class="contact" id="contact">
-    <h2>联系我</h2>
-    <p>chenkelin@126.com</p>
-  </section>
-
-  <!-- lightbox -->
-  <div class="lightbox" id="lightbox" onclick="closeLB()">
-    <img id="lbImg" src="" alt="">
-    <div class="lb-cap" id="lbCap"></div>
   </div>
 
 <script>
 (function () {
-  var section = document.getElementById('cinema');
-  var title = document.getElementById('heroTitle');
-  var contact = document.getElementById('heroContact');
-  var sub = document.getElementById('heroSub');
-  var hint = document.getElementById('hint');
-  function onHeroScroll() {
-    var total = section.offsetHeight - window.innerHeight;
-    var s = Math.max(0, Math.min(total, -section.getBoundingClientRect().top));
-    var p = total > 0 ? s / total : 0;
-    var exit = Math.max(0, Math.min(1, (p - 0.1) / 0.5));
-    title.style.opacity = 1 - exit;
-    title.style.transform = 'translateX(-50%) translateY(' + (-exit * 120) + 'px)';
-    contact.style.opacity = 1 - exit;
-    sub.style.opacity = 1 - exit;
-    hint.style.opacity = 1 - exit;
-  }
-  window.addEventListener('scroll', onHeroScroll, { passive: true });
-  onHeroScroll();
+  var appears = document.querySelectorAll('.appear, .hero-photo');
+  appears.forEach(function (el) {
+    el.addEventListener('animationend', function () {
+      el.classList.add('is-in');
+      el.style.animation = 'none';
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      el.style.clipPath = 'none';
+      el.style.filter = 'none';
+    }, { once: true });
+  });
+  // 回退：2 帧后若无动画则强制显示
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      var running = false;
+      appears.forEach(function (el) {
+        var anims = el.getAnimations ? el.getAnimations() : [];
+        anims.forEach(function (a) { if (a.playState === 'running' || a.playState === 'finished') running = true; });
+      });
+      if (!running) {
+        appears.forEach(function (el) {
+          el.classList.add('is-in');
+          el.style.animation = 'none';
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        });
+      }
+    });
+  });
 
+  // 章节滚动显现
   var reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -315,6 +455,14 @@
   } else {
     reveals.forEach(function (r) { r.classList.add('on'); });
   }
+
+  // 吸顶状态：滚动后给页头加玻璃背景
+  var headerEl = document.querySelector('.header');
+  function onHeaderScroll() {
+    headerEl.classList.toggle('is-stuck', window.scrollY > 8);
+  }
+  window.addEventListener('scroll', onHeaderScroll, { passive: true });
+  onHeaderScroll();
 })();
 
 function openLB(src, cap) {
